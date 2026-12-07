@@ -23,9 +23,11 @@ estimate (a home counts as a well home where EPA's block share is at least 50%):
 | Buncombe, NC | left out of training | 0.331 | 0.338 | 0.82 | 0.70 |
 | Guilford, NC | never used, frozen model | 0.294 | 0.304 | 0.89 | 0.76 |
 | Chatham, NC | never used, frozen model | 0.518 | 0.529 | 0.79 | 0.73 |
+| Randolph, NC | never used, frozen model | 0.586 | 0.607 | 0.81 | 0.76 |
+| Hamilton, IN | never used, frozen model | 0.349 | 0.318 | 0.91 | 0.74 |
 
-The model ranks homes better than EPA's block estimate in every county (AUC); at one fixed cutoff its F1 is about the
-same as EPA's.
+The model ranks homes better than EPA's block estimate in every county, in two states (AUC); at one fixed cutoff its F1 is
+about the same as EPA's.
 
 ## What runs
 
