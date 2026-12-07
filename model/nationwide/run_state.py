@@ -105,8 +105,9 @@ def score(W, st, blk, model, meta, chunk):
     for s in range(0, len(xy), chunk):
         f = nt.build_features(xy[s:s + chunk], area[s:s + chunk], xy, blk_f, epa, sa, towns)
         keep = f.GEOID20.notna().values
-        geoid.append(f.GEOID20.values[keep])
-        p.append(model.predict(f.loc[keep, meta["features"]]))
+        if keep.any():  # a chunk can fall wholly outside the state's blocks (the bbox takes in neighbours)
+            geoid.append(f.GEOID20.values[keep])
+            p.append(model.predict(f.loc[keep, meta["features"]]))
         print(f"  scored {min(s + chunk, len(xy)):,} / {len(xy):,} house-size buildings", flush=True)
     stats = {"overture_buildings_in_bbox": int(len(b)), "house_size_buildings_in_bbox": int(house.sum())}
     return np.concatenate(geoid) if geoid else np.array([]), np.concatenate(p) if p else np.array([]), epa, stats
