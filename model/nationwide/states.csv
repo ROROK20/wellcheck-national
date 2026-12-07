@@ -1,0 +1,52 @@
+abbr,fips,name,crs,parts,epa_method
+AL,01,Alabama,EPSG:5070,1,well_log
+AK,02,Alaska,EPSG:3338,1,all_or_nothing
+AZ,04,Arizona,EPSG:5070,1,well_log
+AR,05,Arkansas,EPSG:5070,1,all_or_nothing
+CA,06,California,EPSG:5070,3,well_log
+CO,08,Colorado,EPSG:5070,1,well_log
+CT,09,Connecticut,EPSG:5070,1,all_or_nothing
+DE,10,Delaware,EPSG:5070,1,well_log
+DC,11,District of Columbia,EPSG:5070,1,all_or_nothing
+FL,12,Florida,EPSG:5070,2,well_log
+GA,13,Georgia,EPSG:5070,1,all_or_nothing
+HI,15,Hawaii,ESRI:102007,1,all_or_nothing
+ID,16,Idaho,EPSG:5070,1,well_log
+IL,17,Illinois,EPSG:5070,1,well_log
+IN,18,Indiana,EPSG:5070,1,all_or_nothing
+IA,19,Iowa,EPSG:5070,1,well_log
+KS,20,Kansas,EPSG:5070,1,well_log
+KY,21,Kentucky,EPSG:5070,1,well_log
+LA,22,Louisiana,EPSG:5070,1,well_log
+ME,23,Maine,EPSG:5070,1,well_log
+MD,24,Maryland,EPSG:5070,1,well_log
+MA,25,Massachusetts,EPSG:5070,1,well_log
+MI,26,Michigan,EPSG:5070,1,well_log
+MN,27,Minnesota,EPSG:5070,1,well_log
+MS,28,Mississippi,EPSG:5070,1,all_or_nothing
+MO,29,Missouri,EPSG:5070,1,well_log
+MT,30,Montana,EPSG:5070,1,well_log
+NE,31,Nebraska,EPSG:5070,1,well_log
+NV,32,Nevada,EPSG:5070,1,well_log
+NH,33,New Hampshire,EPSG:5070,1,well_log
+NJ,34,New Jersey,EPSG:5070,1,all_or_nothing
+NM,35,New Mexico,EPSG:5070,1,all_or_nothing
+NY,36,New York,EPSG:5070,1,all_or_nothing
+NC,37,North Carolina,EPSG:5070,1,all_or_nothing
+ND,38,North Dakota,EPSG:5070,1,well_log
+OH,39,Ohio,EPSG:5070,1,well_log
+OK,40,Oklahoma,EPSG:5070,1,well_log
+OR,41,Oregon,EPSG:5070,1,well_log
+PA,42,Pennsylvania,EPSG:5070,1,well_log
+RI,44,Rhode Island,EPSG:5070,1,all_or_nothing
+SC,45,South Carolina,EPSG:5070,1,well_log
+SD,46,South Dakota,EPSG:5070,1,well_log
+TN,47,Tennessee,EPSG:5070,1,well_log
+TX,48,Texas,EPSG:5070,4,well_log
+UT,49,Utah,EPSG:5070,1,all_or_nothing
+VT,50,Vermont,EPSG:5070,1,well_log
+VA,51,Virginia,EPSG:5070,1,all_or_nothing
+WA,53,Washington,EPSG:5070,1,all_or_nothing
+WV,54,West Virginia,EPSG:5070,1,all_or_nothing
+WI,55,Wisconsin,EPSG:5070,1,well_log
+WY,56,Wyoming,EPSG:5070,1,all_or_nothing

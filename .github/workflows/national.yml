@@ -1,0 +1,103 @@
+name: national
+
+# Runs the frozen WellCheck national model on every US state (or part of a big state), one job per task, in parallel.
+# Outputs are block-level aggregates only (counts from 1 to 4 shown as "<5"); no house-level row is ever written.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tasks:
+        description: "Comma-separated states or tasks (e.g. DE or TX:2/4). Blank = all."
+        required: false
+        default: ""
+      stream_only:
+        description: "Only stream the inputs (tests data access; needs no model)."
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        run: python3 .github/matrix.py "${{ inputs.tasks }}" >> "$GITHUB_OUTPUT"
+
+  state:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        task: ${{ fromJson(needs.plan.outputs.matrix) }}
+    env:
+      WELLCHECK_WORKER: github-actions
+      WELLCHECK_DUCKDB_THREADS: "4"
+      WELLCHECK_DUCKDB_MEMORY: "10GB"
+      OMP_NUM_THREADS: "4"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: model/nationwide/requirements-worker.txt
+      - run: pip install -r model/nationwide/requirements-worker.txt
+      - name: Names
+        id: tag
+        run: |
+          T="${{ matrix.task }}"
+          ST="${T%%:*}"
+          FIPS=$(awk -F, -v s="$ST" '$1==s{print $2}' model/nationwide/states.csv)
+          TAG=$(python3 -c "import sys; t=sys.argv[1]; print(t if ':' not in t else t.split(':')[0]+'_p'+t.split(':')[1].replace('/','of'))" "$T")
+          echo "fips=$FIPS" >> "$GITHUB_OUTPUT"
+          echo "state=$ST" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+      - name: EPA block table for the state
+        run: |
+          mkdir -p epa_csv
+          gunzip -c "epa/epa_well_estimates_2020_blocks_${{ steps.tag.outputs.fips }}.csv.gz" \
+            > "epa_csv/epa_well_estimates_2020_blocks_${{ steps.tag.outputs.fips }}.csv"
+      - name: Stream only (access test)
+        if: inputs.stream_only
+        run: |
+          python model/nationwide/stream_state.py "${{ steps.tag.outputs.state }}" work/test epa_csv
+          ls -la work/test; df -h . | tail -1
+      - name: Run the state
+        if: ${{ !inputs.stream_only }}
+        run: |
+          /usr/bin/time -v python model/nationwide/run_state.py "${{ matrix.task }}" work epa_csv out model/nationwide/model \
+            2> >(tee time.log >&2)
+          grep -E "Maximum resident|Elapsed" time.log || true
+          df -h . | tail -1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: out-${{ steps.tag.outputs.tag }}
+          path: out/
+          retention-days: 1
+          if-no-files-found: warn
+
+  collect:
+    needs: state
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: out-*
+          path: all
+          merge-multiple: true
+      - run: ls -R all | head -200; ls all/summary | wc -l
+      - uses: actions/upload-artifact@v4
+        with:
+          name: national-results
+          path: all/
+          retention-days: 1

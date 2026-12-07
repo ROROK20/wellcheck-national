@@ -1,0 +1,8 @@
+work/
+out/
+epa_csv/
+national_work/
+national_out/
+__pycache__/
+*.pyc
+.DS_Store
