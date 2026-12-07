@@ -139,8 +139,13 @@ def stream(abbr, W, EPA_DIR, counties=None):
     st = state_row(abbr)
     os.makedirs(W, exist_ok=True)
     b = blocks(st["fips"], W, counties)
-    x0, y0, x1, y1 = b.to_crs(4326).total_bounds
-    bbox = (x0 - MARGIN_DEG, y0 - MARGIN_DEG, x1 + MARGIN_DEG, y1 + MARGIN_DEG)
+    g = b.to_crs(4326)
+    x0, y0, x1, y1 = g.total_bounds
+    if x1 - x0 > 180:  # crosses the antimeridian (Alaska's western Aleutians): stream the western-hemisphere part only;
+        x0, y0, x1, y1 = g[g.bounds.maxx < 0].total_bounds  # blocks past 180 deg count as blocks without buildings
+        print(f"{abbr}: blocks cross the antimeridian; streaming buildings west of 180 deg only "
+              f"({int((g.bounds.maxx >= 0).sum())} blocks east of it get none)")
+    bbox =(x0 - MARGIN_DEG, y0 - MARGIN_DEG, x1 + MARGIN_DEG, y1 + MARGIN_DEG)
     places(st["fips"], W)
     service_areas(bbox, W)
     epa(st["fips"], EPA_DIR, W)
