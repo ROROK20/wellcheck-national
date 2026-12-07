@@ -112,6 +112,16 @@ def score(W, st, blk, model, meta, chunk):
     return np.concatenate(geoid) if geoid else np.array([]), np.concatenate(p) if p else np.array([]), epa, stats
 
 
+def epa_zero_gap(t):
+    """Predicted well households in blocks where EPA's 2020 estimate counts zero wells (but has housing units)."""
+    z = (t.Est_Wells_2020.fillna(0) == 0) & (t.Housing_Units > 0)
+    return {"epa_zero_well_blocks": int(z.sum()),
+            "housing_units_in_epa_zero_well_blocks": round(float(t.Housing_Units[z].sum())),
+            "pred_well_households_in_epa_zero_well_blocks": round(float(t.pred_well_households[z].fillna(0).sum())),
+            "pred_well_households_prob_in_epa_zero_well_blocks":
+                round(float(t.pred_well_households_prob[z].fillna(0).sum()))}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("task"); ap.add_argument("WORK_ROOT"); ap.add_argument("EPA_DIR"); ap.add_argument("OUT_DIR")
@@ -136,6 +146,8 @@ def main():
     with gzip.open(f"{a.OUT_DIR}/blocks/{tag}.csv.gz", "wt") as fh:
         nt.suppress_small(t[["GEOID20"] + COUNT_COLS], COUNT_COLS).to_csv(fh, index=False)
     county = {c: nt.summarize(g, c) for c, g in t.groupby(t.GEOID20.str[:5])}
+    for c, g in t.groupby(t.GEOID20.str[:5]):
+        county[c].update(epa_zero_gap(g))
     out = {"task": a.task, "state": abbr, "generated": datetime.date.today().isoformat(),
            "code_commit": code_commit(), "model_sha256": sha, "model_trained_on": meta.get("trained_on"),
            "overture_release": ss.RELEASE, "epa_method_for_state": st["epa_method"],
@@ -143,7 +155,8 @@ def main():
            "note": ("unvalidated prediction: no well records were used here; validation is central "
                     "(validate_national.py) and only where public well records exist"),
            "worker": os.environ.get("WELLCHECK_WORKER", "unnamed"),
-           "inputs": stats, "total": nt.summarize(t, abbr if n == 1 else tag), "counties": county}
+           "inputs": stats, "total": {**nt.summarize(t, abbr if n == 1 else tag), **epa_zero_gap(t)},
+           "counties": county}
     json.dump(suppress(out), open(f"{a.OUT_DIR}/summary/{tag}.json", "w"), indent=1)
     print(json.dumps(out["total"], indent=1))
     if not a.keep_raw:

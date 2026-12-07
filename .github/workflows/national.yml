@@ -90,12 +90,15 @@ jobs:
     if: always()
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           pattern: out-*
           path: all
           merge-multiple: true
-      - run: ls -R all | head -200; ls all/summary | wc -l
+      - run: |
+          ls all/summary | wc -l
+          python3 model/nationwide/summarize_national.py all all/national_summary.json
       - uses: actions/upload-artifact@v4
         with:
           name: national-results

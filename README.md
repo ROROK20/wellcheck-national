@@ -12,6 +12,21 @@ counties (Mecklenburg, Wake, Buncombe). It is checked only where public well rec
 numbers are a model's guess, not a count. Known biases: training labels miss unrecorded wells, so predicted
 probabilities run low; building outlines include some outbuildings and miss some homes; apartment buildings count once.
 
+Checks so far (house level, against permitted-well records; precision is a lower bound because unrecorded wells count
+as "no well"). One national cutoff (0.199, chosen on the leave-one-county-out results), compared with EPA's block
+estimate (a home counts as a well home where EPA's block share is at least 50%):
+
+| County | How it was held out | Model F1 | EPA F1 | Model AUC | EPA AUC |
+|---|---|---|---|---|---|
+| Mecklenburg, NC | left out of training | 0.218 | 0.232 | 0.90 | 0.59 |
+| Wake, NC | left out of training | 0.312 | 0.231 | 0.92 | 0.75 |
+| Buncombe, NC | left out of training | 0.331 | 0.338 | 0.82 | 0.70 |
+| Guilford, NC | never used, frozen model | 0.294 | 0.304 | 0.89 | 0.76 |
+| Chatham, NC | never used, frozen model | 0.518 | 0.529 | 0.79 | 0.73 |
+
+The model ranks homes better than EPA's block estimate in every county (AUC); at one fixed cutoff its F1 is about the
+same as EPA's.
+
 ## What runs
 
 One GitHub Actions job per state (CA, FL and TX are split into strips of counties). Each job:

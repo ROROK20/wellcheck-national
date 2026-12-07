@@ -1,0 +1,39 @@
+{
+ "features": [
+  "in_service_area",
+  "signed_edge_ft",
+  "epa_well_share",
+  "epa_prob_public",
+  "urban_block",
+  "unincorporated",
+  "homes_500ft",
+  "homes_1500ft",
+  "largest_bldg_sqft"
+ ],
+ "threshold": 0.199432,
+ "threshold_rule": "F1-max on pooled leave-one-county-out probabilities",
+ "trained_on": [
+  "mecklenburg",
+  "wake",
+  "buncombe"
+ ],
+ "n_train": 628918,
+ "n_well": 20994,
+ "params": {
+  "n_estimators": 300,
+  "learning_rate": 0.05,
+  "num_leaves": 31,
+  "min_child_samples": 40,
+  "subsample": 0.8,
+  "subsample_freq": 1,
+  "colsample_bytree": 0.8,
+  "reg_lambda": 1.0,
+  "random_state": 0,
+  "verbose": -1
+ },
+ "seed": 0,
+ "overture_release": "2026-11-18.0",
+ "national_py_sha256": "b98bf71d8fc0f4de80c4f1083d9876751f126eaaf04a700e2127ebd40950fb81",
+ "model_sha256": "8aa95db7b58a4f952f5d391d07155d4a89edc066519fc710acf550c7530d30cb",
+ "created": "2026-12-07"
+}
