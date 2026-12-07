@@ -23,4 +23,6 @@ for r in sorted(rows, key=lambda r: -size(r) / int(r["parts"])):
     for t in ([r["abbr"]] if n == 1 else [f"{r['abbr']}:{k}/{n}" for k in range(1, n + 1)]):
         if not only or t.upper() in only or r["abbr"] in only:
             tasks.append(t)
+# explicit parts (e.g. VA:2/3) run as given, so any state can be split for a rerun
+tasks += [t for t in sorted(only) if ":" in t and t not in tasks]
 print("matrix=" + json.dumps(tasks))
